@@ -106,8 +106,9 @@ fun knownFriends(all: List<Txn>, saved: Set<String>): List<String> =
  * What the transaction lists show. Loans you added by hand (Lend, or a friend's part of a split bill) aren't bank
  * transactions: they live in the Lent tab, and a split part shows inside its payment as "₹X lent".
  * A bank payment you marked as Lent is real money out, so it stays.
+ * Repayments (a friend paying you back) live in that loan's history in the Lent tab.
  */
-fun List<Txn>.forActivity(): List<Txn> = filter { it.kind != Kind.LENT || it.sms != null }
+fun List<Txn>.forActivity(): List<Txn> = filter { it.kind != Kind.REPAY && (it.kind != Kind.LENT || it.sms != null) }
 
 private const val DAY = 86_400_000L
 

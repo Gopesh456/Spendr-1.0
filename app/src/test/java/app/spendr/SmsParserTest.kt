@@ -159,13 +159,15 @@ class SmsParserTest {
         assertEquals(400.0, s.spentToday, 0.0)
         assertEquals(listOf("Food" to 400.0), s.byCategory) // a fully-lent category disappears
         assertEquals(700.0, s.owed, 0.0) // Rahul 500 + 200; Amit settled
-        assertEquals(listOf(1L, 4L, 5L, 7L), all.forActivity().map { it.id }) // loans live inside their payment
+        assertEquals(listOf(1L, 5L, 7L), all.forActivity().map { it.id }) // loans live inside their payment, repayments in the Lent tab
         assertEquals(mapOf(1L to 800.0, 5L to 200.0), lentByParent(all))
         // loans added by hand never show as transactions, even if their payment is gone (they live in the Lent tab)
-        assertEquals(listOf(4L, 5L, 7L), all.drop(1).forActivity().map { it.id })
+        assertEquals(listOf(5L, 7L), all.drop(1).forActivity().map { it.id })
         val cashLoan = Txn(8, 2000.0, true, Kind.LENT, person = "Rahul", time = at(today))
         val smsLoan = Txn(9, 1500.0, true, Kind.LENT, person = "Amit", time = at(today), sms = "debited by Rs. 1,500.00; AMIT credited")
         assertEquals(listOf(9L), listOf(cashLoan, smsLoan).forActivity().map { it.id }) // a bank payment marked Lent is real money out
+        val upiRepay = Txn(10, 500.0, false, Kind.REPAY, loanId = 2, time = at(today), sms = "credited by Rs. 500.00; from RAHUL")
+        assertEquals(emptyList<Long>(), listOf(upiRepay).forActivity().map { it.id }) // even a repayment that came in by UPI
         val withLoans = all + cashLoan + smsLoan
         assertEquals(700.0 + 2000.0 + 1500.0, Stats(withLoans, today).owed, 0.0) // ...and both are still owed to you
         // and no loan ever counts towards what you spent/paid (Home, limits, Activity's tile and day totals)

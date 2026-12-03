@@ -76,8 +76,8 @@ private val monthFmt = DateTimeFormatter.ofPattern("MMMM yyyy")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TxnScreen(txns: List<Txn>, filter: Filter, onFilter: (Filter) -> Unit, onOpen: (Txn) -> Unit, onDelete: (Txn) -> Unit) {
-    // a loan split out of a payment shows inside that payment, except when you ask for Lent specifically
-    val shown = remember(txns, filter) { (if (filter.type == Kind.LENT.label) txns else txns.forActivity()).filter(filter::matches) }
+    // loans and repayments live in the Lent tab, except when you ask for Lent / Repayment specifically
+    val shown = remember(txns, filter) { (if (filter.type == Kind.LENT.label || filter.type == Kind.REPAY.label) txns else txns.forActivity()).filter(filter::matches) }
     val shares = remember(txns) { Shares(txns) }
     var sheet by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
